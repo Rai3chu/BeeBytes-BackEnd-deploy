@@ -59,9 +59,13 @@ public class AuthAppService {
         Usuario usuario = usuarioRepository.buscarPorEmail(request.getEmail())
                 .orElseThrow(() -> new RuntimeException("Credenciais inválidas!"));
 
-        // Usuários criados via OAuth não têm senha cadastrada
-        if (usuario.getSenha() == null
-                || !passwordEncoder.matches(request.getSenha(), usuario.getSenha())) {
+        // Conta criada via OAuth (GitHub/Google): não tem senha local
+        if (usuario.getSenha() == null || usuario.getSenha().isBlank()) {
+            throw new RuntimeException(
+                    "Esta conta foi criada com GitHub ou Google. Entre pelo botão do provedor.");
+        }
+
+        if (!passwordEncoder.matches(request.getSenha(), usuario.getSenha())) {
             throw new RuntimeException("Credenciais inválidas!");
         }
 
