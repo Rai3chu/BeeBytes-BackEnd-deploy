@@ -3,6 +3,7 @@ package com.beebytes.BeeBytes.application.service;
 import com.beebytes.BeeBytes.application.dto.oauth.OAuth2UserInfo;
 import com.beebytes.BeeBytes.application.dto.request.CadastroRequest;
 import com.beebytes.BeeBytes.application.dto.request.LoginRequest;
+import com.beebytes.BeeBytes.application.dto.request.RedefinirSenhaRequest;
 import com.beebytes.BeeBytes.application.dto.response.JwtResponse;
 import com.beebytes.BeeBytes.domain.model.entity.Usuario;
 import com.beebytes.BeeBytes.domain.model.enums.TipoUsuario;
@@ -164,6 +165,30 @@ public class AuthAppService {
                 usuario.getFotoPerfil(),
                 usuario.getLinkGithub()
         );
+    }
+
+    //=== Esqueci minha senha (versão simples, sem e-mail) ===========================================================//
+
+    public void redefinirSenha(RedefinirSenhaRequest request) {
+        final String mensagemGenerica = "Não foi possível redefinir a senha com os dados informados.";
+
+        Usuario usuario = usuarioRepository.buscarPorEmail(request.getEmail())
+                .orElseThrow(() -> new RuntimeException(mensagemGenerica));
+
+        // Conta criada via GitHub/Google não tem senha local
+        if (usuario.getSenha() == null || usuario.getSenha().isBlank()) {
+            throw new RuntimeException(
+                    "Esta conta foi criada com GitHub ou Google. Entre pelo botão do provedor.");
+        }
+
+        String nomeSalvo = usuario.getNome() == null ? "" : usuario.getNome().trim();
+        String nomeInformado = request.getNome().trim();
+        if (!nomeSalvo.equalsIgnoreCase(nomeInformado)) {
+            throw new RuntimeException(mensagemGenerica);
+        }
+
+        usuario.setSenha(passwordEncoder.encode(request.getNovaSenha()));
+        usuarioRepository.salvar(usuario);
     }
 
     //=== Auxiliar ====================================================================================================//

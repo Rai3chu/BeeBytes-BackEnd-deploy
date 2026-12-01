@@ -4,6 +4,7 @@ import com.beebytes.BeeBytes.application.dto.oauth.OAuth2UserInfo;
 import com.beebytes.BeeBytes.application.dto.request.CadastroRequest;
 import com.beebytes.BeeBytes.application.dto.request.GoogleLoginRequest;
 import com.beebytes.BeeBytes.application.dto.request.LoginRequest;
+import com.beebytes.BeeBytes.application.dto.request.RedefinirSenhaRequest;
 import com.beebytes.BeeBytes.application.dto.response.JwtResponse;
 import com.beebytes.BeeBytes.application.service.AuthAppService;
 import com.beebytes.BeeBytes.infrastructure.firebase.FirebaseIdTokenVerifier;
@@ -124,6 +125,20 @@ public class AuthController {
     private String stringClaim(Map<String, Object> claims, String key) {
         Object value = claims.get(key);
         return value instanceof String stringValue ? stringValue : null;
+    }
+
+    //=== Esqueci minha senha ========================================================================================//
+    @PostMapping("/redefinir-senha")
+    public ResponseEntity<?> redefinirSenha(@Valid @RequestBody RedefinirSenhaRequest request) {
+        log.info("Solicitação de redefinição de senha para o email: {}", request.getEmail());
+
+        try {
+            authAppService.redefinirSenha(request);
+            return ResponseEntity.ok(Map.of("message", "Senha redefinida com sucesso!"));
+        } catch (RuntimeException e) {
+            log.warn("Falha ao redefinir senha de {}: {}", request.getEmail(), e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
     }
 
 }

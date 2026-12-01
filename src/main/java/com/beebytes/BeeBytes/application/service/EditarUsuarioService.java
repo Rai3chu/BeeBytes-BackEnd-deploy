@@ -5,6 +5,7 @@ import com.beebytes.BeeBytes.application.dto.request.EditarUsuarioDTO;
 import com.beebytes.BeeBytes.application.dto.response.UsuarioResponseDTO;
 import com.beebytes.BeeBytes.domain.model.entity.Usuario;
 import com.beebytes.BeeBytes.domain.repository.UsuarioRepository;
+import com.beebytes.BeeBytes.infrastructure.storage.FotoStorageService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,14 +18,14 @@ public class EditarUsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
-    private final ArmazenamentoImagemService armazenamento;
+    private final FotoStorageService fotoStorage;
 
     public EditarUsuarioService(UsuarioRepository usuarioRepository,
                                 PasswordEncoder passwordEncoder,
-                                ArmazenamentoImagemService armazenamento) {
+                                FotoStorageService fotoStorage) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
-        this.armazenamento = armazenamento;
+        this.fotoStorage = fotoStorage;
     }
 
 
@@ -82,17 +83,11 @@ public class EditarUsuarioService {
         Usuario usuario = buscarUsuarioPorId(id);
         validarDono(usuario, autenticado);
 
-        String fotoAntiga = usuario.getFotoPerfil();
-        String novoCaminho = armazenamento.salvarFotoUsuario(arquivo);
+        String novaUrl = fotoStorage.enviar(arquivo);
 
-        usuario.atualizarFotoPerfil(novoCaminho);
-        Usuario salvo = usuarioRepository.salvar(usuario);
-
-        armazenamento.remover(fotoAntiga); // só depois de gravar
-        return toResponse(salvo);
+        usuario.atualizarFotoPerfil(novaUrl);
+        return toResponse(usuarioRepository.salvar(usuario));
     }
-
-    // ===== Já existentes (mantidos) =====
 
     // Nome
     @Transactional
