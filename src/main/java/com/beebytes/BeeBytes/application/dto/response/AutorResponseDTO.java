@@ -4,5 +4,10 @@ public record AutorResponseDTO(
         Long id,
         String nome,
         String descricao,
-        String fotoUrl
-   ) {}
+        String fotoUrl,
+        boolean admin
+) {
+    public AutorResponseDTO(Long id, String nome, String descricao, String fotoUrl) {
+        this(id, nome, descricao, fotoUrl, false);
+    }
+}

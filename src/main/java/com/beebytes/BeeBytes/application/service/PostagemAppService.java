@@ -86,7 +86,8 @@ public class PostagemAppService {
         String descricao = autor != null ? autor.getDescricao() : null;
         String foto = autor != null ? autor.getFotoPerfil() : null;
 
-        AutorResponseDTO autorDto = new AutorResponseDTO(p.getIdUsuario(), nome, descricao, foto);
+        boolean admin = autor != null && autor.ehAdmin();
+        AutorResponseDTO autorDto = new AutorResponseDTO(p.getIdUsuario(), nome, descricao, foto, admin);
 
         int totalCurtidas = (int) curtidaRepository.contarPorPostagem(p.getId());
         int totalComentarios = (int) comentarioRepository.contarPorPostagem(p.getId());

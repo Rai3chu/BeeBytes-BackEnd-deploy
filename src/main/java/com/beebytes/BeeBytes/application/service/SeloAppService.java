@@ -2,6 +2,7 @@ package com.beebytes.BeeBytes.application.service;
 
 import com.beebytes.BeeBytes.application.dto.response.SeloResponseDTO;
 import com.beebytes.BeeBytes.domain.model.entity.Selo;
+import com.beebytes.BeeBytes.domain.model.entity.Usuario;
 import com.beebytes.BeeBytes.domain.model.enums.StackTutorial;
 import com.beebytes.BeeBytes.domain.model.enums.TipoTutorial;
 import com.beebytes.BeeBytes.domain.repository.SeloRepository;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -71,12 +73,22 @@ public class SeloAppService {
         }
     }
 
+    /** Só selos conquistados (usado na tela de escolher qual fixar). Não inclui o do ADM. */
     public List<SeloResponseDTO> listarDoUsuarioLogado(String emailLogado) {
-        return listarDoUsuario(idDoUsuario(emailLogado));
+        return seloRepository.listarPorUsuario(idDoUsuario(emailLogado)).stream()
+                .map(SeloResponseDTO::de).toList();
     }
 
+    /** Perfil público: se o usuário é ADM, o selo exclusivo vem primeiro. */
     public List<SeloResponseDTO> listarDoUsuario(Long idUsuario) {
-        return seloRepository.listarPorUsuario(idUsuario).stream().map(SeloResponseDTO::de).toList();
+        List<SeloResponseDTO> selos = new ArrayList<>();
+        usuarioRepository.buscarPorId(idUsuario)
+                .filter(Usuario::ehAdmin)
+                .ifPresent(u -> selos.add(SeloResponseDTO.admin()));
+        seloRepository.listarPorUsuario(idUsuario).stream()
+                .map(SeloResponseDTO::de)
+                .forEach(selos::add);
+        return selos;
     }
 
     private Selo criar(Long idUsuario, TipoTutorial tipo, StackTutorial stack) {

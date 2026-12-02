@@ -72,7 +72,12 @@ public class Usuario {
         this.linkGithub = novoLink;
     }
 
+    public boolean ehAdmin() {
+        return this.tipoUsuario == TipoUsuario.ADMIN;
+    }
+
     public boolean podePublicarNoticias() {
-        return this.tipoUsuario == TipoUsuario.NOTICIARIO;
+        return this.tipoUsuario == TipoUsuario.NOTICIARIO
+                || this.tipoUsuario == TipoUsuario.ADMIN;
     }
 }

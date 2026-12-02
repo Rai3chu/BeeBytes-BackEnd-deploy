@@ -38,4 +38,10 @@ public class NoticiaController {
     public NoticiaResponseDTO buscar(@PathVariable Long id) {
         return noticiaAppService.buscarPorId(id);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletar(Authentication authentication, @PathVariable Long id) {
+        noticiaAppService.deletar(authentication.getName(), id);
+        return ResponseEntity.noContent().build();
+    }
 }

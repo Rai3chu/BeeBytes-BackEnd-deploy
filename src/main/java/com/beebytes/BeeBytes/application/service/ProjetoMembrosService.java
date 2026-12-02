@@ -48,7 +48,8 @@ public class ProjetoMembrosService {
                 .flatMap(Optional::stream)
                 .map(u -> new MembroProjetoDTO(
                         u.getId(), u.getNome(), u.getFotoPerfil(),
-                        u.getId().equals(projeto.getIdCriador())))
+                        u.getId().equals(projeto.getIdCriador()),
+                        u.ehAdmin()))
                 .toList();
     }
 

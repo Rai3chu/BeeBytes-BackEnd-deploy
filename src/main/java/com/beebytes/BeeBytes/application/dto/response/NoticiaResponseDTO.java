@@ -7,5 +7,14 @@ public record NoticiaResponseDTO(
         String titulo,
         String conteudo,
         LocalDateTime dataPostagem,
-        Long idCriador
-) {}
+        Long idCriador,
+        String nomeAutor,
+        String fotoAutor,
+        boolean autorAdmin
+) {
+    public NoticiaResponseDTO(Long idNoticia, String titulo, String conteudo,
+                              LocalDateTime dataPostagem, Long idCriador,
+                              String nomeAutor, String fotoAutor) {
+        this(idNoticia, titulo, conteudo, dataPostagem, idCriador, nomeAutor, fotoAutor, false);
+    }
+}

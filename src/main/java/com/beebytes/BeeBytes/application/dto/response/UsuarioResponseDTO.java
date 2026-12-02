@@ -9,5 +9,12 @@ public record UsuarioResponseDTO(
         String descricao,
         String fotoPerfil,
         String linkGithub,
-        TipoUsuario tipoUsuario
-) {}
+        TipoUsuario tipoUsuario,
+        boolean admin
+) {
+    public UsuarioResponseDTO(Long id, String nome, String email, String descricao,
+                              String fotoPerfil, String linkGithub, TipoUsuario tipoUsuario) {
+        this(id, nome, email, descricao, fotoPerfil, linkGithub, tipoUsuario,
+                tipoUsuario == TipoUsuario.ADMIN);
+    }
+}
