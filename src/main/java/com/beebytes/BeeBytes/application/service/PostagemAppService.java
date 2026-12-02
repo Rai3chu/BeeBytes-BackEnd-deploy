@@ -20,6 +20,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 public class PostagemAppService {
@@ -110,14 +111,14 @@ public class PostagemAppService {
 
     @Transactional
     public void deletarPostagem(String emailUsuario, Long postagemId) {
-
         Postagem postagem = postagemRepository.buscarPorId(postagemId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Postagem não encontrada"));
 
         Usuario usuarioLogado = usuarioRepository.buscarPorEmail(emailUsuario)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário não encontrado."));
 
-        if (!postagem.getIdUsuario().equals(usuarioLogado.getId())) {
+        boolean ehAutor = Objects.equals(postagem.getIdUsuario(), usuarioLogado.getId());
+        if (!ehAutor && !usuarioLogado.ehAdmin()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você não tem permissão para deletar esta postagem");
         }
 
