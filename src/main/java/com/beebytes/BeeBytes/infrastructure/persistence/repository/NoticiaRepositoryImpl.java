@@ -47,11 +47,12 @@ public class NoticiaRepositoryImpl implements NoticiaRepository {
                 .conteudo(n.getConteudo())
                 .dataPostagem(n.getDataPostagem())
                 .idCriador(n.getIdCriador())
+                .imagemUrl(n.getImagemUrl())
                 .build();
     }
 
     private Noticia paraDominio(NoticiaEntity e) {
         return new Noticia(e.getIdNoticia(), e.getTitulo(), e.getConteudo(),
-                e.getDataPostagem(), e.getIdCriador());
+                e.getDataPostagem(), e.getIdCriador(), e.getImagemUrl());
     }
 }

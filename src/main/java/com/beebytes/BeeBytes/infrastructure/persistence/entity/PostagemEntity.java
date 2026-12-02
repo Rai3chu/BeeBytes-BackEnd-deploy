@@ -22,17 +22,24 @@ public class PostagemEntity {
     @Column(name = "data_criacao", nullable = false)
     private Instant dataCriacao;
 
+    @Column(name = "imagem_url", length = 500)
+    private String imagemUrl;
+
+
     protected PostagemEntity() { }
 
-    public PostagemEntity(Long id, Long idUsuario, String conteudo, Instant dataCriacao) {
+    public PostagemEntity(Long id, Long idUsuario, String conteudo, Instant dataCriacao, String imagemUrl) {
         this.id = id;
         this.idUsuario = idUsuario;
         this.conteudo = conteudo;
         this.dataCriacao = dataCriacao;
+        this.imagemUrl = imagemUrl;
     }
 
     public Long getId() { return id; }
     public Long getIdUsuario() { return idUsuario; }
     public String getConteudo() { return conteudo; }
     public Instant getDataCriacao() { return dataCriacao; }
+    public String getImagemUrl() { return imagemUrl; }
+
 }

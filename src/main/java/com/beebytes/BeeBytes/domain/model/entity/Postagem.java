@@ -15,5 +15,6 @@ public class Postagem {
     private Long idUsuario;
     private String conteudo;
     private Instant dataCriacao;
+    private String imagemUrl;
 
 }

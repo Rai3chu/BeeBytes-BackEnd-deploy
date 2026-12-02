@@ -6,9 +6,11 @@ import com.beebytes.BeeBytes.domain.model.entity.Noticia;
 import com.beebytes.BeeBytes.domain.model.entity.Usuario;
 import com.beebytes.BeeBytes.domain.repository.NoticiaRepository;
 import com.beebytes.BeeBytes.domain.repository.UsuarioRepository;
+import com.beebytes.BeeBytes.infrastructure.storage.FotoStorageService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -23,14 +25,19 @@ public class NoticiaAppService {
     private final NoticiaRepository noticiaRepository;
     private final UsuarioRepository usuarioRepository;
 
+    private final FotoStorageService fotoStorageService;
+
+
     public NoticiaAppService(NoticiaRepository noticiaRepository,
-                             UsuarioRepository usuarioRepository) {
+                             UsuarioRepository usuarioRepository,
+                             FotoStorageService fotoStorageService) {
         this.noticiaRepository = noticiaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.fotoStorageService = fotoStorageService;
     }
 
     @Transactional
-    public NoticiaResponseDTO criar(String emailAutor, CriarNoticiaDTO dto) {
+    public NoticiaResponseDTO criar(String emailAutor, CriarNoticiaDTO dto, MultipartFile imagem) {
         Usuario autor = usuarioRepository.buscarPorEmail(emailAutor)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Usuário não encontrado"));
@@ -40,11 +47,16 @@ public class NoticiaAppService {
                     "Apenas contas de noticiário podem publicar notícias");
         }
 
+        String imagemUrl = (imagem != null && !imagem.isEmpty())
+                ? fotoStorageService.enviar(imagem, "beebytes/noticias")
+                : null;
+
         Noticia noticia = Noticia.builder()
                 .titulo(dto.titulo())
                 .conteudo(dto.conteudo())
                 .dataPostagem(LocalDateTime.now())
                 .idCriador(autor.getId())
+                .imagemUrl(imagemUrl)
                 .build();
 
         return paraResponse(noticiaRepository.salvar(noticia), autor);
@@ -103,7 +115,8 @@ public class NoticiaAppService {
                 n.getIdCriador(),
                 autor != null ? autor.getNome() : null,
                 autor != null ? autor.getFotoPerfil() : null,
-                autor != null && autor.ehAdmin()
+                autor != null && autor.ehAdmin(),
+                n.getImagemUrl()
         );
     }
 }

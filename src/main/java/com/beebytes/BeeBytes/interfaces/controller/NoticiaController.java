@@ -5,9 +5,11 @@ import com.beebytes.BeeBytes.application.dto.response.NoticiaResponseDTO;
 import com.beebytes.BeeBytes.application.service.NoticiaAppService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -21,11 +23,12 @@ public class NoticiaController {
         this.noticiaAppService = noticiaAppService;
     }
 
-    @PostMapping
-    public ResponseEntity<NoticiaResponseDTO> criar(Authentication authentication,
-                                                    @Valid @RequestBody CriarNoticiaDTO dto) {
-        // getName() devolve o e-mail (subject do JWT)
-        NoticiaResponseDTO criada = noticiaAppService.criar(authentication.getName(), dto);
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<NoticiaResponseDTO> criar(
+            Authentication authentication,
+            @Valid @ModelAttribute CriarNoticiaDTO dto,
+            @RequestParam(value = "imagem", required = false) MultipartFile imagem) {
+        NoticiaResponseDTO criada = noticiaAppService.criar(authentication.getName(), dto, imagem);
         return ResponseEntity.status(HttpStatus.CREATED).body(criada);
     }
 

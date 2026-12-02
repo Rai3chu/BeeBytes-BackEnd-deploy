@@ -50,10 +50,12 @@ public class PostagemRepositoryImpl implements PostagemRepository {
     }
 
     private PostagemEntity paraEntity(Postagem p) {
-        return new PostagemEntity(p.getId(), p.getIdUsuario(), p.getConteudo(), p.getDataCriacao());
+        return new PostagemEntity(p.getId(), p.getIdUsuario(), p.getConteudo(),
+                p.getDataCriacao(), p.getImagemUrl());
     }
 
     private Postagem paraDominio(PostagemEntity e) {
-        return new Postagem(e.getId(), e.getIdUsuario(), e.getConteudo(), e.getDataCriacao());
+        return new Postagem(e.getId(), e.getIdUsuario(), e.getConteudo(),
+                e.getDataCriacao(), e.getImagemUrl());
     }
 }

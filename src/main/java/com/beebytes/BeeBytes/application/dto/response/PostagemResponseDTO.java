@@ -8,5 +8,6 @@ public record PostagemResponseDTO(
         Instant dataCriacao,
         AutorResponseDTO autor,
         int curtidas,
-        int comentarios
+        int comentarios,
+        String imagemUrl
 ) { }

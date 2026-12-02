@@ -6,9 +6,11 @@ import com.beebytes.BeeBytes.application.dto.response.PostagemResponseDTO;
 import com.beebytes.BeeBytes.application.service.PostagemAppService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -22,10 +24,12 @@ public class PostagemController {
         this.postagemAppService = postagemAppService;
     }
 
-    @PostMapping
-    public ResponseEntity<PostagemResponseDTO> criar(@Valid @RequestBody CriarPostagemDTO dto,
-                                                     Authentication authentication) {
-        PostagemResponseDTO criada = postagemAppService.criar(authentication.getName(), dto);
+     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<PostagemResponseDTO> criar(
+            @Valid @ModelAttribute CriarPostagemDTO dto,
+            @RequestParam(value = "imagem", required = false) MultipartFile imagem,
+            Authentication authentication) {
+        PostagemResponseDTO criada = postagemAppService.criar(authentication.getName(), dto, imagem);
         return ResponseEntity.status(HttpStatus.CREATED).body(criada);
     }
 

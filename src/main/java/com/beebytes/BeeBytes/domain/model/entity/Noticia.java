@@ -15,4 +15,5 @@ public class Noticia {
     private String conteudo;
     private LocalDateTime dataPostagem;
     private Long idCriador;
+    private String imagemUrl;
 }

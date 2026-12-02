@@ -30,4 +30,8 @@ public class NoticiaEntity {
 
     @Column(name = "id_criador", nullable = false)
     private Long idCriador;
+
+    @Column(name = "imagem_url", length = 500)
+    private String imagemUrl;
+
 }

@@ -9,9 +9,11 @@ import com.beebytes.BeeBytes.domain.repository.PostagemRepository;
 import com.beebytes.BeeBytes.domain.repository.UsuarioRepository;
 import com.beebytes.BeeBytes.domain.repository.CurtidaRepository;
 import com.beebytes.BeeBytes.domain.repository.ComentarioRepository;
+import com.beebytes.BeeBytes.infrastructure.storage.FotoStorageService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
@@ -32,24 +34,33 @@ public class PostagemAppService {
     private final CurtidaRepository curtidaRepository;
     private final ComentarioRepository comentarioRepository;
 
+    private final FotoStorageService fotoStorageService;
+
     public PostagemAppService(PostagemRepository postagemRepository,
                               UsuarioRepository usuarioRepository,
                               CurtidaRepository curtidaRepository,
-                              ComentarioRepository comentarioRepository) {
+                              ComentarioRepository comentarioRepository,
+                              FotoStorageService fotoStorageService) {
         this.postagemRepository = postagemRepository;
         this.usuarioRepository = usuarioRepository;
         this.curtidaRepository = curtidaRepository;
         this.comentarioRepository = comentarioRepository;
+        this.fotoStorageService = fotoStorageService;
     }
 
     @Transactional
-    public PostagemResponseDTO criar(String emailAutor, CriarPostagemDTO dto) {
-        String conteudo = validarConteudo(dto.conteudo());
+    public PostagemResponseDTO criar(String emailAutor, CriarPostagemDTO dto, MultipartFile imagem) {
+        boolean temImagem = imagem != null && !imagem.isEmpty();
+        String conteudo = validarConteudo(dto.conteudo(), temImagem);
 
         Usuario autor = usuarioRepository.buscarPorEmail(emailAutor)
                 .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
 
-        Postagem nova = new Postagem(null, autor.getId(), conteudo, Instant.now());
+        String imagemUrl = temImagem
+                ? fotoStorageService.enviar(imagem, "beebytes/postagens")
+                : null;
+
+        Postagem nova = new Postagem(null, autor.getId(), conteudo, Instant.now(), imagemUrl);
         return paraResponse(postagemRepository.salvar(nova), autor);
     }
 
@@ -65,8 +76,9 @@ public class PostagemAppService {
                 .toList();
     }
 
-    private String validarConteudo(String conteudo) {
+    private String validarConteudo(String conteudo, boolean temImagem) {
         if (conteudo == null || conteudo.isBlank()) {
+            if (temImagem) return "";   // post só com imagem
             throw new IllegalArgumentException("A postagem não pode estar vazia.");
         }
         String limpo = conteudo.strip();
@@ -93,7 +105,7 @@ public class PostagemAppService {
         int totalComentarios = (int) comentarioRepository.contarPorPostagem(p.getId());
 
         return new PostagemResponseDTO(p.getId(), p.getConteudo(), p.getDataCriacao(),
-                autorDto, totalCurtidas, totalComentarios);
+                autorDto, totalCurtidas, totalComentarios, p.getImagemUrl());
     }
 
     @Transactional
