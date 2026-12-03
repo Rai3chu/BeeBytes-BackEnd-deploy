@@ -11,6 +11,7 @@ import com.beebytes.BeeBytes.domain.repository.ProjetoRepository;
 import com.beebytes.BeeBytes.domain.repository.UsuarioRepository;
 import com.beebytes.BeeBytes.interfaces.exception.AcessoNegadoException;
 import com.beebytes.BeeBytes.interfaces.exception.RecursoNaoEncontradoException;
+import com.beebytes.BeeBytes.interfaces.exception.RegraNegocioException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -90,10 +91,23 @@ public class ProjetoAppService {
         return projetoRepository.salvarProjeto(projeto);
     }
 
+    //=== Excluir ===================================================================================================//
+
+    @Transactional
+    public void excluirProjeto(Long idProjeto, Long idUsuario) {
+        Projeto projeto = buscarComoLider(idProjeto, idUsuario);
+
+        if (projeto.getStatusProjeto() != StatusProjeto.CANCELADO) {
+            throw new RegraNegocioException("Só é possível excluir projetos cancelados.");
+        }
+
+        projetoRepository.excluirProjeto(idProjeto);
+    }
+
     private Projeto buscarComoLider(Long idProjeto, Long idUsuario) {
         Projeto projeto = buscarPorId(idProjeto);
         if (idUsuario == null || !idUsuario.equals(projeto.getIdCriador())) {
-            throw new AcessoNegadoException("Apenas o líder do projeto pode encerrá-lo.");
+            throw new AcessoNegadoException("Apenas o líder do projeto pode realizar esta ação.");
         }
         return projeto;
     }

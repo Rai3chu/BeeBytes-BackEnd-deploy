@@ -148,6 +148,15 @@
                     p.getDataEncerramento(), p.getMotivoCancelamento());
         }
 
+        //=== Excluir Projeto ===========================================================================================//
+
+        @DeleteMapping("/{idProjeto}")
+        public ResponseEntity<Void> excluir(@PathVariable Long idProjeto, Authentication auth) {
+            Long idUsuario = idDoUsuarioLogado(auth);
+            projetoAppService.excluirProjeto(idProjeto, idUsuario);
+            return ResponseEntity.noContent().build();
+        }
+
         //=== Usuário autenticado =======================================================================================//
 
         private Long idDoUsuarioLogado(Authentication auth) {

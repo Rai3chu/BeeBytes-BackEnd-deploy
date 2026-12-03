@@ -8,4 +8,7 @@ import java.util.List;
 public interface MensagemChatSpringDataRepository extends JpaRepository<MensagemChatEntity, Long> {
 
     List<MensagemChatEntity> findByIdProjetoOrderByDataEnvioAsc(Long idProjeto);
+
+    void deleteByIdProjeto(Long idProjeto);
+
 }

@@ -9,4 +9,7 @@ public interface FeedbackSpringDataRepository extends JpaRepository<FeedbackEnti
     boolean existsByIdAvaliadorAndIdAvaliadoAndIdProjeto(Long idAvaliador, Long idAvaliado, Long idProjeto);
     List<FeedbackEntity> findByIdAvaliadoOrderByDataEnvioDesc(Long idAvaliado);
     List<FeedbackEntity> findByIdAvaliadorAndIdProjeto(Long idAvaliador, Long idProjeto);
+
+    void deleteByIdProjeto(Long idProjeto);
+
 }

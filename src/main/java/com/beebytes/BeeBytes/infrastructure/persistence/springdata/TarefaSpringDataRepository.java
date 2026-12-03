@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface TarefaSpringDataRepository extends JpaRepository<TarefaEntity, Long> {
     List<TarefaEntity> findByIdProjetoOrderByIdAsc(Long idProjeto);
+    void deleteByIdProjeto(Long idProjeto);
 }

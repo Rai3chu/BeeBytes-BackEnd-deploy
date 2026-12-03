@@ -14,7 +14,7 @@ public interface ProjetoRepository {
 
     Projeto salvarProjeto(Projeto projeto);
 
-    void apagarProjeto(Projeto projeto);
+    void excluirProjeto(Long idProjeto);
 
     Page<Projeto> listar( int page, int size);
 

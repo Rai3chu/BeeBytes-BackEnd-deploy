@@ -4,7 +4,13 @@ import com.beebytes.BeeBytes.domain.model.entity.Projeto;
 import com.beebytes.BeeBytes.domain.repository.ProjetoRepository;
 import com.beebytes.BeeBytes.infrastructure.persistence.entity.ProjetoEntity;
 import com.beebytes.BeeBytes.infrastructure.persistence.entity.UsuarioEntity;
+import com.beebytes.BeeBytes.infrastructure.persistence.springdata.CandidaturaSpringDataRepository;
+import com.beebytes.BeeBytes.infrastructure.persistence.springdata.FeedbackSpringDataRepository;
+import com.beebytes.BeeBytes.infrastructure.persistence.springdata.MensagemChatSpringDataRepository;
 import com.beebytes.BeeBytes.infrastructure.persistence.springdata.ProjetoSpringDataRepository;
+import com.beebytes.BeeBytes.infrastructure.persistence.springdata.TarefaSpringDataRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
@@ -15,10 +21,25 @@ import java.util.Optional;
 @Repository
 public class ProjetoRepositoryImpl implements ProjetoRepository {
 
-    private final ProjetoSpringDataRepository projetoSpringDataRepository;
+    @PersistenceContext
+    private EntityManager em;
 
-    public ProjetoRepositoryImpl(ProjetoSpringDataRepository projetoSpringDataRepository) {
+    private final ProjetoSpringDataRepository projetoSpringDataRepository;
+    private final TarefaSpringDataRepository tarefaSpringDataRepository;
+    private final CandidaturaSpringDataRepository candidaturaSpringDataRepository;
+    private final FeedbackSpringDataRepository feedbackSpringDataRepository;
+    private final MensagemChatSpringDataRepository mensagemChatSpringDataRepository;
+
+    public ProjetoRepositoryImpl(ProjetoSpringDataRepository projetoSpringDataRepository,
+                                 TarefaSpringDataRepository tarefaSpringDataRepository,
+                                 CandidaturaSpringDataRepository candidaturaSpringDataRepository,
+                                 FeedbackSpringDataRepository feedbackSpringDataRepository,
+                                 MensagemChatSpringDataRepository mensagemChatSpringDataRepository) {
         this.projetoSpringDataRepository = projetoSpringDataRepository;
+        this.tarefaSpringDataRepository = tarefaSpringDataRepository;
+        this.candidaturaSpringDataRepository = candidaturaSpringDataRepository;
+        this.feedbackSpringDataRepository = feedbackSpringDataRepository;
+        this.mensagemChatSpringDataRepository = mensagemChatSpringDataRepository;
     }
 
     @Override
@@ -49,10 +70,26 @@ public class ProjetoRepositoryImpl implements ProjetoRepository {
     }
 
     @Override
-    public void apagarProjeto(Projeto projeto) {
-        if (projeto != null && projeto.getIdProjeto() != null) {
-            projetoSpringDataRepository.deleteById(projeto.getIdProjeto());
-        }
+    public void excluirProjeto(Long idProjeto) {
+        // Filhos primeiro (tarefa_links e tarefa_responsaveis saem junto com as tarefas)
+        tarefaSpringDataRepository.deleteByIdProjeto(idProjeto);
+        candidaturaSpringDataRepository.deleteByIdProjeto(idProjeto);
+        feedbackSpringDataRepository.deleteByIdProjeto(idProjeto);
+        mensagemChatSpringDataRepository.deleteByIdProjeto(idProjeto);
+
+        // Tabelas sem entidade mapeada
+        em.createNativeQuery("DELETE FROM projeto_tags WHERE id_projeto = :id")
+                .setParameter("id", idProjeto)
+                .executeUpdate();
+        em.createNativeQuery("DELETE FROM repositorios_projetos WHERE id_projeto = :id")
+                .setParameter("id", idProjeto)
+                .executeUpdate();
+
+        // Garante que os filhos já foram apagados antes do projeto
+        projetoSpringDataRepository.flush();
+
+        // projeto_tecnologias sai junto (ElementCollection)
+        projetoSpringDataRepository.deleteById(idProjeto);
     }
 
     private Projeto toDomain(ProjetoEntity entity) {

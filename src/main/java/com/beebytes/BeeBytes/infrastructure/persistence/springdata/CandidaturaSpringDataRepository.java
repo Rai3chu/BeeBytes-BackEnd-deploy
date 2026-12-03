@@ -9,7 +9,9 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface CandidaturaSpringDataRepository extends JpaRepository<CandidaturaEntity, Long> {
+
     long countByIdUsuarioAndStatus(Long idUsuario, StatusCandidatura status);
+
     boolean existsByIdUsuarioAndIdProjetoAndStatus(Long idUsuario, Long idProjeto, StatusCandidatura status);
     List<CandidaturaEntity> findByIdProjetoOrderByDataSolicitacaoDesc(Long idProjeto);
     List<CandidaturaEntity> findByIdUsuarioOrderByDataSolicitacaoDesc(Long idUsuario);
@@ -21,4 +23,6 @@ public interface CandidaturaSpringDataRepository extends JpaRepository<Candidatu
 """)
     List<CandidaturaEntity> listarPorCriadorEStatus(@Param("idCriador") Long idCriador,
                                                     @Param("status") StatusCandidatura status);
+
+    void deleteByIdProjeto(Long idProjeto);
 }
