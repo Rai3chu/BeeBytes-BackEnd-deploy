@@ -77,19 +77,30 @@ public class ProjetoRepositoryImpl implements ProjetoRepository {
         feedbackSpringDataRepository.deleteByIdProjeto(idProjeto);
         mensagemChatSpringDataRepository.deleteByIdProjeto(idProjeto);
 
-        // Tabelas sem entidade mapeada
-        em.createNativeQuery("DELETE FROM projeto_tags WHERE id_projeto = :id")
-                .setParameter("id", idProjeto)
-                .executeUpdate();
-        em.createNativeQuery("DELETE FROM repositorios_projetos WHERE id_projeto = :id")
-                .setParameter("id", idProjeto)
-                .executeUpdate();
+        // Tabelas sem entidade mapeada: só apaga se existirem neste banco
+        apagarPorProjetoSeTabelaExistir("projeto_tags", idProjeto);
+        apagarPorProjetoSeTabelaExistir("repositorios_projetos", idProjeto);
 
         // Garante que os filhos já foram apagados antes do projeto
         projetoSpringDataRepository.flush();
 
         // projeto_tecnologias sai junto (ElementCollection)
         projetoSpringDataRepository.deleteById(idProjeto);
+    }
+
+    // O nome da tabela vem sempre de uma constante deste arquivo, nunca do usuário
+    private void apagarPorProjetoSeTabelaExistir(String tabela, Long idProjeto) {
+        Number existe = (Number) em.createNativeQuery(
+                        "SELECT COUNT(*) FROM information_schema.tables " +
+                                "WHERE table_schema = DATABASE() AND table_name = :tabela")
+                .setParameter("tabela", tabela)
+                .getSingleResult();
+
+        if (existe.longValue() > 0) {
+            em.createNativeQuery("DELETE FROM " + tabela + " WHERE id_projeto = :id")
+                    .setParameter("id", idProjeto)
+                    .executeUpdate();
+        }
     }
 
     private Projeto toDomain(ProjetoEntity entity) {
